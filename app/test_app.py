@@ -44,9 +44,15 @@ class TestDayScore(unittest.TestCase):
         snack = {"detail": "克制成功"}
         self.assertEqual(app.day_score_simple(breakfast, 8, snack, 8), 100)
 
-    def test_skip_breakfast_scores_30(self):
+    def test_skip_breakfast_and_no_snack_scores_0(self):
         breakfast = {"detail": "今天不吃了"}
-        self.assertEqual(app.day_score_simple(breakfast, 0, None, 8), 30)
+        # 早餐跳过 0 + 喝水 0 + 夜宵未记录 0
+        self.assertEqual(app.day_score_simple(breakfast, 0, None, 8), 0)
+
+    def test_snack_skipped_scores_30(self):
+        # 明确记录「克制成功」才加夜宵分
+        snack = {"detail": "克制成功"}
+        self.assertEqual(app.day_score_simple(None, 0, snack, 8), 30)
 
     def test_eat_snack_loses_30(self):
         breakfast = {"detail": "燕麦粥"}

@@ -23,6 +23,7 @@
   <div class="score-left">
     <div class="score-num">{{ summary['score'] }}<span class="score-total">/100</span></div>
     <div class="score-label">今日健康分</div>
+    <div class="score-note">打卡进度，非健康评价</div>
   </div>
   <div class="streak">🔥 连续 {{ summary['streak'] }} 天满格</div>
 </div>
@@ -86,22 +87,34 @@
   <div class="habit-head">
     <span class="emoji">🌙</span>
     <h2>夜宵</h2>
-    {% if summary['snack'] and summary['snack']['detail'] != '克制成功' %}
+    {% if summary['snack'] and summary['snack']['detail'] == '克制成功' %}
+      <span class="habit-status" style="color:#34c759;">✓ 克制成功</span>
+    {% elif summary['snack'] %}
       <span class="habit-status" style="color:#ff3b30;">吃了</span>
     {% else %}
-      <span class="habit-status" style="color:#34c759;">克制成功</span>
+      <span class="habit-status muted">未记录</span>
     {% endif %}
   </div>
-  {% if summary['snack'] and summary['snack']['detail'] != '克制成功' %}
+  {% if summary['snack'] and summary['snack']['detail'] == '克制成功' %}
+    <p class="habit-detail">今晚克制住了，真棒 👏</p>
+    <form method="post" action="/snack_undo" style="margin-top: 12px;">
+      <button class="btn ghost" type="submit">撤销记录</button>
+    </form>
+  {% elif summary['snack'] %}
     <p class="habit-detail">今天吃了夜宵，明天早点睡哦 🌙</p>
     <form method="post" action="/snack_undo" style="margin-top: 12px;">
-      <button class="btn ghost" type="submit">改回克制成功</button>
+      <button class="btn ghost" type="submit">撤销记录</button>
     </form>
   {% else %}
-    <p class="habit-detail muted">今晚还没吃，继续保持</p>
-    <form method="post" action="/snack" style="margin-top: 12px;">
-      <button class="btn ghost" type="submit" name="detail" value="吃了夜宵">我吃夜宵了</button>
-    </form>
+    <p class="habit-detail muted">今晚还没记录</p>
+    <div style="display: flex; gap: 8px; margin-top: 12px;">
+      <form method="post" action="/snack_skip" style="flex: 1;">
+        <button class="btn" type="submit">没吃，克制成功</button>
+      </form>
+      <form method="post" action="/snack">
+        <button class="btn ghost" type="submit" name="detail" value="吃了夜宵" style="margin-top:0;">我吃了</button>
+      </form>
+    </div>
   {% endif %}
 </div>
 

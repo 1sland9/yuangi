@@ -213,7 +213,8 @@ def day_score_simple(breakfast, water, snack, goal):
         score += BREAKFAST_SCORE
     if water >= goal:
         score += WATER_SCORE
-    if not snack or snack["detail"] == "克制成功":
+    # 夜宵：只有明确记录「克制成功」才加分，未记录不加分（未记录 ≠ 成功）
+    if snack and snack["detail"] == "克制成功":
         score += SNACK_SCORE
     return score
 
@@ -477,6 +478,15 @@ def snack():
     detail = request.form.get("detail", "吃了夜宵")
     save_checkin(current_user_id(), datetime.date.today().isoformat(), "snack", detail)
     flash("🌙 已记录夜宵，早点休息哦")
+    return redirect(url_for("index"))
+
+
+@app.route("/snack_skip", methods=["POST"])
+@login_required
+def snack_skip():
+    """明确记录「今晚没吃夜宵」，克制成功 +30。"""
+    save_checkin(current_user_id(), datetime.date.today().isoformat(), "snack", "克制成功")
+    flash("🌙 克制成功！继续保持")
     return redirect(url_for("index"))
 
 
