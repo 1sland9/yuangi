@@ -8,14 +8,14 @@
 
 - ✅ 需求规格、总体设计、详细设计、测试文档（`docs/`）
 - ✅ 三习惯打卡 + 健康分 + 连续天数 + PWA + 到点提醒 + AI 推荐（规则版）+ 周报 + 用户账户（`app/`）
-- ✅ 单元测试 14 项全部通过（`app/test_app.py`）
+- ✅ 单元测试 15 项全部通过（`app/test_app.py`）
 
 ## 运行
 
 ```
 python app/app.py        # 依赖已解包到 vendor/
 # 电脑 http://127.0.0.1:5000 ，手机同 WiFi http://<IP>:5000
-python app/test_app.py   # 单元测试（14 项全过）
+python app/test_app.py   # 单元测试（15 项全过）
 ```
 
 ---
