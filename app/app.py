@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """元气打卡 —— 完整版：三习惯 + 健康分 + 连续天数 + 周报 + 用户账户 + PWA + 提醒。"""
+import os
 import sys
 import sqlite3
 import datetime
 import hashlib
+import secrets
 from pathlib import Path
 from functools import wraps
 
@@ -12,14 +14,13 @@ sys.path.insert(0, str(Path(__file__).parent.parent / "vendor"))
 from flask import Flask, request, redirect, url_for, render_template, session, flash  # noqa: E402
 
 app = Flask(__name__)
-app.secret_key = "dev-secret-key"
+app.secret_key = os.environ.get("SECRET_KEY", "dev-secret-key-change-me")
 DB_PATH = Path(__file__).parent / "app.db"
 
 DEFAULT_WATER_GOAL = 8
 BREAKFAST_SCORE = 40
 WATER_SCORE = 30
 SNACK_SCORE = 30
-PASSWORD_SALT = "yuangi-2026-salt"
 
 
 # --------------------------------------------------------------------------
@@ -76,8 +77,17 @@ def init_db():
 # 用户账户
 # --------------------------------------------------------------------------
 
-def hash_password(pw):
-    return hashlib.sha256((PASSWORD_SALT + pw).encode()).hexdigest()
+def hash_password(pw, salt=None):
+    """每个用户随机盐 + sha256，存储格式为 salt:digest。"""
+    if salt is None:
+        salt = secrets.token_hex(16)
+    digest = hashlib.sha256((salt + pw).encode()).hexdigest()
+    return f"{salt}:{digest}"
+
+
+def verify_password(pw, stored):
+    salt = stored.partition(":")[0]
+    return hash_password(pw, salt) == stored
 
 
 def current_user_id():
@@ -362,7 +372,7 @@ def login():
         username = request.form.get("username", "").strip()
         pw = request.form.get("password", "")
         user = find_user(username)
-        if user and user["password_hash"] == hash_password(pw):
+        if user and verify_password(pw, user["password_hash"]):
             session["user_id"] = user["id"]
             return redirect(url_for("index"))
         error = "用户名或密码错误"
