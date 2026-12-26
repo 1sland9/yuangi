@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block content %}
+<!-- 用户栏 -->
+<div class="userbar">
+  <span>👤 {{ username }}</span>
+  <a href="/logout" style="color:#8e8e93; text-decoration:none;">退出</a>
+</div>
+
+<!-- 打卡反馈 -->
+{% with messages = get_flashed_messages() %}
+  {% for m in messages %}<div class="flash">{{ m }}</div>{% endfor %}
+{% endwith %}
+
+<!-- 到点提醒 -->
+{% if remind %}
+<div class="reminder">
+  {% for r in remind %}<div class="reminder-item">{{ r }}</div>{% endfor %}
+</div>
+{% endif %}
+
+<!-- 顶部：健康分 + 连续天数 -->
+<div class="score-bar">
+  <div class="score-left">
+    <div class="score-num">{{ summary['score'] }}<span class="score-total">/100</span></div>
+    <div class="score-label">今日健康分</div>
+  </div>
+  <div class="streak">🔥 连续 {{ summary['streak'] }} 天满格</div>
+</div>
+
+<!-- 早餐 -->
+{% if summary['breakfast'] and summary['breakfast']['detail'] != '今天不吃了' %}
+<div class="card done">
+  <div class="habit-head"><span class="emoji">🥣</span><h2>早餐</h2><span class="habit-status">✓ 已打卡</span></div>
+  <p class="habit-detail">{{ summary['breakfast']['detail'] }}</p>
+  <form method="post" action="/breakfast_undo" style="margin-top: 8px;">
+    <button class="btn ghost" type="submit" style="padding: 10px;">重新选</button>
+  </form>
+</div>
+{% elif summary['breakfast'] and summary['breakfast']['detail'] == '今天不吃了' %}
+<div class="card">
+  <div class="habit-head"><span class="emoji">🥣</span><h2>早餐</h2><span class="habit-status muted">今天没吃</span></div>
+  <p class="habit-detail muted">没关系，明天继续 💪</p>
+  <form method="post" action="/breakfast_undo" style="margin-top: 8px;">
+    <button class="btn ghost" type="submit" style="padding: 10px;">重新选</button>
+  </form>
+</div>
+{% else %}
+<div class="card">
+  <div class="habit-head"><span class="emoji">🥣</span><h2>今天早餐吃什么？</h2></div>
+  <p class="muted" style="margin-bottom: 12px;">根据你的状况推荐，点一个就打卡</p>
+  <form method="post" action="/breakfast">
+    {% for b in recommended %}
+    <button class="option" type="submit" name="choice" value="{{ b['name'] }}" style="width:100%; text-align:left;">
+      <span class="emoji">{{ b['emoji'] }}</span>
+      <span>{{ b['name'] }}</span>
+      <span class="reason">{{ b['reason'] }}</span>
+    </button>
+    {% endfor %}
+    <button class="btn ghost" type="submit" name="action" value="skip">今天不吃了</button>
+  </form>
+</div>
+{% endif %}
+
+<!-- 喝水 -->
+<div class="card {% if summary['water_done'] %}done{% endif %}">
+  <div class="habit-head">
+    <span class="emoji">💧</span>
+    <h2>喝水 {{ summary['water'] }}/{{ summary['water_goal'] }} 杯</h2>
+    {% if summary['water_done'] %}<span class="habit-status">✓ 已达标</span>{% endif %}
+  </div>
+  <div class="progress"><div class="progress-fill" style="width: {{ [summary['water'] / summary['water_goal'] * 100, 100] | min }}%;"></div></div>
+  <div style="display: flex; gap: 8px; margin-top: 12px;">
+    <form method="post" action="/water" style="flex: 1;">
+      <button class="btn" type="submit">+1 杯</button>
+    </form>
+    {% if summary['water'] > 0 %}
+    <form method="post" action="/water_undo">
+      <button class="btn ghost" type="submit" style="margin-top: 0; padding: 16px 20px;">−1</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+<!-- 夜宵 -->
+<div class="card">
+  <div class="habit-head">
+    <span class="emoji">🌙</span>
+    <h2>夜宵</h2>
+    {% if summary['snack'] and summary['snack']['detail'] != '克制成功' %}
+      <span class="habit-status" style="color:#ff3b30;">吃了</span>
+    {% else %}
+      <span class="habit-status" style="color:#34c759;">克制成功</span>
+    {% endif %}
+  </div>
+  {% if summary['snack'] and summary['snack']['detail'] != '克制成功' %}
+    <p class="habit-detail">今天吃了夜宵，明天早点睡哦 🌙</p>
+    <form method="post" action="/snack_undo" style="margin-top: 12px;">
+      <button class="btn ghost" type="submit">改回克制成功</button>
+    </form>
+  {% else %}
+    <p class="habit-detail muted">今晚还没吃，继续保持</p>
+    <form method="post" action="/snack" style="margin-top: 12px;">
+      <button class="btn ghost" type="submit" name="detail" value="吃了夜宵">我吃夜宵了</button>
+    </form>
+  {% endif %}
+</div>
+
+<p class="muted" style="text-align:center; margin-top: 16px;">
+  <a href="/report" style="color:#007aff; margin-right:16px;">📊 本周周报</a>
+  <a href="/reset" style="color:#8e8e93;">重置画像重新演示</a>
+</p>
+{% endblock %}

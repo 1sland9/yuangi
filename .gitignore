@@ -1,0 +1,21 @@
+# Python 缓存
+__pycache__/
+*.py[cod]
+*.pyo
+
+# 数据库（测试数据不提交）
+app/app.db
+
+# 废的虚拟环境（ensurepip 失败，无 pip）
+venv/
+
+# 解包依赖（第三方代码，用 ledger/wheels + install_wheels.py 重新生成）
+vendor/
+
+# 临时文件（测试用的 cookie 等）
+*.txt
+*.log
+
+# 系统文件
+.DS_Store
+Thumbs.db

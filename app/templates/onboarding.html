@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>先认识一下你 👋</h1>
+<p class="muted" style="margin: 8px 0 24px;">回答 4 个问题，全是点选，不用打字</p>
+
+<form method="post" action="/onboarding">
+  <div class="question">
+    <div class="q-title">1. 你是？</div>
+    <label class="option"><input type="radio" name="identity" value="学生" checked><span class="emoji">🎓</span>学生</label>
+    <label class="option"><input type="radio" name="identity" value="工作者"><span class="emoji">💼</span>工作者</label>
+  </div>
+
+  <div class="question">
+    <div class="q-title">2. 你习惯吃早餐吗？</div>
+    <label class="option"><input type="radio" name="breakfast_habit" value="天天吃" checked><span class="emoji">😋</span>天天吃</label>
+    <label class="option"><input type="radio" name="breakfast_habit" value="偶尔吃"><span class="emoji">🤔</span>偶尔吃</label>
+    <label class="option"><input type="radio" name="breakfast_habit" value="基本不吃"><span class="emoji">😴</span>基本不吃</label>
+  </div>
+
+  <div class="question">
+    <div class="q-title">3. 你一般几点起？</div>
+    <label class="option"><input type="radio" name="schedule" value="early"><span class="emoji">🌅</span>早起（6–7 点）</label>
+    <label class="option"><input type="radio" name="schedule" value="normal" checked><span class="emoji">☀️</span>常规（7–8 点）</label>
+    <label class="option"><input type="radio" name="schedule" value="late"><span class="emoji">🌤️</span>晚起（8–9 点）</label>
+  </div>
+
+  <div class="question">
+    <div class="q-title">4. 你的肠道/消化状况？（可多选）</div>
+    <label class="option"><input type="checkbox" name="health" value="正常"><span class="emoji">✅</span>正常</label>
+    <label class="option"><input type="checkbox" name="health" value="便秘"><span class="emoji">💩</span>易便秘</label>
+    <label class="option"><input type="checkbox" name="health" value="腹泻"><span class="emoji">💧</span>易腹泻</label>
+    <label class="option"><input type="checkbox" name="health" value="胃敏感"><span class="emoji">🤢</span>胃敏感</label>
+    <label class="option"><input type="checkbox" name="health" value="控糖控脂"><span class="emoji">🥗</span>想控糖控脂</label>
+  </div>
+
+  <div class="question">
+    <div class="q-title">5. 你每天想喝几杯水？</div>
+    <label class="option"><input type="radio" name="water_goal" value="6"><span class="emoji">💧</span>6 杯</label>
+    <label class="option"><input type="radio" name="water_goal" value="8" checked><span class="emoji">💧</span>8 杯</label>
+    <label class="option"><input type="radio" name="water_goal" value="10"><span class="emoji">💧</span>10 杯</label>
+  </div>
+
+  <button class="btn" type="submit">完成，开始打卡 →</button>
+</form>
+{% endblock %}

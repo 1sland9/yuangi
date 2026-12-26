@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="topbar">
+  <h1>📊 本周健康周报</h1>
+  <a href="/" style="color:#007aff; text-decoration:none; font-size:15px;">返回</a>
+</div>
+
+<div class="card">
+  <h2>这 7 天你的表现</h2>
+  <div class="stat-row"><span>🥣 早餐</span><span class="stat-val">{{ data['breakfast_days'] }}/7 天</span></div>
+  <div class="stat-row"><span>💧 喝水达标</span><span class="stat-val">{{ data['water_days'] }}/7 天</span></div>
+  <div class="stat-row"><span>🌙 夜宵</span><span class="stat-val">{{ data['snack_count'] }} 次</span></div>
+  <div class="stat-row"><span>📈 平均健康分</span><span class="stat-val">{{ data['avg_score'] }}/100</span></div>
+  <div class="stat-row"><span>🔥 当前连续</span><span class="stat-val">{{ data['streak'] }} 天</span></div>
+</div>
+
+<div class="card">
+  <h2>本周总结</h2>
+  <p class="habit-detail">
+    {% if data['breakfast_days'] >= 5 %}早餐习惯很好，继续保持！{% else %}记得每天吃早餐哦～{% endif %}
+    {% if data['snack_count'] <= 2 %}夜宵也控制得不错 👏{% else %}夜宵有点多，试试早点睡 🌙{% endif %}
+  </p>
+</div>
+{% endblock %}

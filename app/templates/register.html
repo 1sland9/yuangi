@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 style="margin-bottom: 4px;">创建账号</h1>
+<p class="muted" style="margin-bottom: 24px;">开始养成好习惯</p>
+{% if error %}<div class="error">{{ error }}</div>{% endif %}
+
+<form method="post" action="/register">
+  <div class="question">
+    <div class="q-title">用户名</div>
+    <input type="text" name="username" class="input" placeholder="请输入用户名" autocomplete="username">
+  </div>
+  <div class="question">
+    <div class="q-title">密码</div>
+    <input type="password" name="password" class="input" placeholder="请输入密码" autocomplete="new-password">
+  </div>
+  <button class="btn" type="submit">注册</button>
+</form>
+
+<p class="muted" style="margin-top: 16px; text-align: center;">
+  已有账号？<a href="/login" style="color: #007aff;">去登录</a>
+</p>
+{% endblock %}
