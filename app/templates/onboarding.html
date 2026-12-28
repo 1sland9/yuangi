@@ -19,13 +19,14 @@
 
   <div class="question">
     <div class="q-title">3. 你一般几点起？</div>
-    <label class="option"><input type="radio" name="schedule" value="early"><span class="emoji">🌅</span>早起（6–7 点）</label>
-    <label class="option"><input type="radio" name="schedule" value="normal" checked><span class="emoji">☀️</span>常规（7–8 点）</label>
-    <label class="option"><input type="radio" name="schedule" value="late"><span class="emoji">🌤️</span>晚起（8–9 点）</label>
+    <label class="option"><input type="radio" name="schedule" value="early"><span class="emoji">🌅</span>早起（6–8 点）</label>
+    <label class="option"><input type="radio" name="schedule" value="normal" checked><span class="emoji">☀️</span>轻松（8–10 点）</label>
+    <label class="option"><input type="radio" name="schedule" value="late"><span class="emoji">🌤️</span>晚起（10–12 点）</label>
   </div>
 
   <div class="question">
-    <div class="q-title">4. 你的肠道/消化状况？（可多选）</div>
+    <div class="q-title">4. 你的消化状况？</div>
+    <p class="muted" style="margin-bottom: 12px;">选「正常」就不用选其他的；选其他的会自动取消「正常」</p>
     <label class="option"><input type="checkbox" name="health" value="正常"><span class="emoji">✅</span>正常</label>
     <label class="option"><input type="checkbox" name="health" value="便秘"><span class="emoji">💩</span>易便秘</label>
     <label class="option"><input type="checkbox" name="health" value="腹泻"><span class="emoji">💧</span>易腹泻</label>
@@ -34,12 +35,30 @@
   </div>
 
   <div class="question">
-    <div class="q-title">5. 你每天想喝几杯水？</div>
-    <label class="option"><input type="radio" name="water_goal" value="6"><span class="emoji">💧</span>6 杯</label>
-    <label class="option"><input type="radio" name="water_goal" value="8" checked><span class="emoji">💧</span>8 杯</label>
-    <label class="option"><input type="radio" name="water_goal" value="10"><span class="emoji">💧</span>10 杯</label>
+    <div class="q-title">5. 你平时用什么杯子喝水？</div>
+    <p class="muted" style="margin-bottom: 12px;">按每天推荐约 2000ml 换算成杯数</p>
+    <label class="option"><input type="radio" name="cup_type" value="mug"><span class="emoji">☕</span>马克杯（约 250ml）→ 每天 8 杯</label>
+    <label class="option"><input type="radio" name="cup_type" value="thermos" checked><span class="emoji">🍶</span>保温杯（约 350ml）→ 每天 6 杯</label>
+    <label class="option"><input type="radio" name="cup_type" value="bottle"><span class="emoji">🥤</span>大水杯（约 500ml）→ 每天 4 杯</label>
   </div>
 
   <button class="btn" type="submit">完成，开始打卡 →</button>
 </form>
+
+<script>
+  // 「正常」与「其他消化状况」互斥
+  (function () {
+    const normal = document.querySelector('input[name="health"][value="正常"]');
+    const others = document.querySelectorAll('input[name="health"]:not([value="正常"])');
+    if (!normal) return;
+    normal.addEventListener("change", function () {
+      if (normal.checked) others.forEach(function (o) { o.checked = false; });
+    });
+    others.forEach(function (o) {
+      o.addEventListener("change", function () {
+        if (o.checked) normal.checked = false;
+      });
+    });
+  })();
+</script>
 {% endblock %}

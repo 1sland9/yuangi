@@ -21,6 +21,8 @@ DEFAULT_WATER_GOAL = 8
 BREAKFAST_SCORE = 40
 WATER_SCORE = 30
 SNACK_SCORE = 30
+# 杯子类型 → 每天目标杯数（按每日推荐约 2000ml 换算）
+CUP_TO_GOAL = {"mug": 8, "thermos": 6, "bottle": 4}
 
 
 # --------------------------------------------------------------------------
@@ -295,8 +297,9 @@ def today_summary(uid):
 
 def reminders(profile, hour=None):
     schedule = profile["schedule"] if profile else "normal"
-    breakfast_hours = {"early": (6, 9), "normal": (7, 10), "late": (8, 11)}
-    bh = breakfast_hours.get(schedule, (7, 10))
+    # 早起 6-8 / 轻松 8-10 / 晚起 10-12
+    breakfast_hours = {"early": (6, 9), "normal": (8, 11), "late": (10, 13)}
+    bh = breakfast_hours.get(schedule, (8, 11))
     if hour is None:
         hour = datetime.datetime.now().hour
     out = []
@@ -409,7 +412,8 @@ def index():
 def onboarding():
     if request.method == "POST":
         health = ",".join(request.form.getlist("health"))
-        water_goal = int(request.form.get("water_goal", DEFAULT_WATER_GOAL))
+        cup_type = request.form.get("cup_type", "thermos")
+        water_goal = CUP_TO_GOAL.get(cup_type, DEFAULT_WATER_GOAL)
         save_profile(
             current_user_id(),
             request.form.get("identity", ""),
@@ -552,4 +556,4 @@ def reset():
 init_db()
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=False)
+    app.run(host="0.0.0.0", port=5001, debug=False)
