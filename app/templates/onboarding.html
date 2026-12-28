@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block content %}
 <h1>先认识一下你 👋</h1>
-<p class="muted" style="margin: 8px 0 24px;">回答 4 个问题，全是点选，不用打字</p>
+
 
 <form method="post" action="/onboarding">
   <div class="question">
@@ -26,7 +26,7 @@
 
   <div class="question">
     <div class="q-title">4. 你的消化状况？</div>
-    <p class="muted" style="margin-bottom: 12px;">选「正常」就不用选其他的；选其他的会自动取消「正常」</p>
+ 
     <label class="option"><input type="checkbox" name="health" value="正常"><span class="emoji">✅</span>正常</label>
     <label class="option"><input type="checkbox" name="health" value="便秘"><span class="emoji">💩</span>易便秘</label>
     <label class="option"><input type="checkbox" name="health" value="腹泻"><span class="emoji">💧</span>易腹泻</label>

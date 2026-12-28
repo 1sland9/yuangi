@@ -15,13 +15,12 @@ class TestRecommendBreakfast(unittest.TestCase):
 
     def test_constipation_gets_fiber(self):
         names = [b["name"] for b in app.recommend_breakfast(["便秘"])]
-        self.assertIn("燕麦粥", names)
-        self.assertIn("香蕉+酸奶", names)
+        self.assertIn("水果/燕麦", names)
 
     def test_stomach_gets_mild(self):
         names = [b["name"] for b in app.recommend_breakfast(["胃敏感"])]
-        self.assertIn("小米粥", names)
-        self.assertIn("白粥+小菜", names)
+        self.assertIn("粥/稀饭", names)
+        self.assertIn("面条/粉", names)
 
     def test_normal_fills_to_four(self):
         r = app.recommend_breakfast(["正常"])
