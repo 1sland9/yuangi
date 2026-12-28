@@ -208,10 +208,16 @@ BREAKFAST_DB = [
 
 
 def recommend_breakfast(health_tags):
+    """返回全部早餐类别，适合画像的排前面并标记 recommended（供多选）。"""
     health_tags = set(health_tags or [])
     matched = [b for b in BREAKFAST_DB if set(b["tags"]) & health_tags]
-    rest = [b for b in BREAKFAST_DB if b not in matched and "正常" in b["tags"]]
-    return (matched + rest)[:4]
+    rest = [b for b in BREAKFAST_DB if b not in matched]
+    result = []
+    for b in matched:
+        result.append({**b, "recommended": True})
+    for b in rest:
+        result.append({**b, "recommended": False})
+    return result
 
 
 # --------------------------------------------------------------------------
@@ -428,10 +434,13 @@ def onboarding():
 @app.route("/breakfast", methods=["POST"])
 @login_required
 def breakfast():
-    choice = request.form.get("choice", "")
+    choices = request.form.getlist("choice")
     action = request.form.get("action", "eat")
     today = datetime.date.today().isoformat()
-    detail = "今天不吃了" if action == "skip" else (choice or "已吃早餐")
+    if action == "skip":
+        detail = "今天不吃了"
+    else:
+        detail = "、".join(choices) if choices else "已吃早餐"
     save_checkin(current_user_id(), today, "breakfast", detail)
     flash("🥣 早餐已记录，健康分 +40！" if action != "skip" else "没关系，明天继续 💪")
     return redirect(url_for("index"))

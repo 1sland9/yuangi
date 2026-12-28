@@ -47,16 +47,18 @@
 </div>
 {% else %}
 <div class="card">
-  <div class="habit-head"><span class="emoji">🥣</span><h2>今天早餐吃什么？</h2></div>
-  <p class="muted" style="margin-bottom: 12px;">根据你的状况推荐，点一个就打卡</p>
+  <div class="habit-head"><span class="emoji">🥣</span><h2>今天早餐吃了什么？</h2></div>
+  <p class="muted" style="margin-bottom: 12px;">可多选，选完点「完成打卡」</p>
   <form method="post" action="/breakfast">
     {% for b in recommended %}
-    <button class="option" type="submit" name="choice" value="{{ b['name'] }}" style="width:100%; text-align:left;">
+    <label class="option">
+      <input type="checkbox" name="choice" value="{{ b['name'] }}">
       <span class="emoji">{{ b['emoji'] }}</span>
       <span>{{ b['name'] }}</span>
-      <span class="reason">{{ b['reason'] }}</span>
-    </button>
+      <span class="reason">{{ b['reason'] }}{% if b['recommended'] %} · 荐{% endif %}</span>
+    </label>
     {% endfor %}
+    <button class="btn" type="submit">完成打卡</button>
     <button class="btn ghost" type="submit" name="action" value="skip">今天不吃了</button>
   </form>
 </div>

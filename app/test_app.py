@@ -22,13 +22,13 @@ class TestRecommendBreakfast(unittest.TestCase):
         self.assertIn("粥/稀饭", names)
         self.assertIn("面条/粉", names)
 
-    def test_normal_fills_to_four(self):
+    def test_normal_recommended_first(self):
         r = app.recommend_breakfast(["正常"])
-        # 返回数量不超过 4，且全部含「正常」标签
-        self.assertLessEqual(len(r), 4)
-        self.assertGreaterEqual(len(r), 1)
-        for b in r:
-            self.assertIn("正常", b["tags"])
+        # 返回全部 7 个类别，推荐的排前面并标记 recommended
+        self.assertEqual(len(r), 7)
+        self.assertTrue(r[0]["recommended"])
+        self.assertIn("正常", r[0]["tags"])
+        self.assertTrue(any(not b["recommended"] for b in r))
 
     def test_empty_returns_normal(self):
         r = app.recommend_breakfast([])
