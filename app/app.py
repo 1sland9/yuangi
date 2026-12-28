@@ -9,13 +9,32 @@ import secrets
 from pathlib import Path
 from functools import wraps
 
-sys.path.insert(0, str(Path(__file__).parent.parent / "vendor"))
+IS_FROZEN = getattr(sys, "frozen", False)
+
+if IS_FROZEN:
+    # 打包后：模板/静态资源在 PyInstaller 解压目录，数据库写入用户可写目录
+    BUNDLE_DIR = Path(getattr(sys, "_MEIPASS", Path(__file__).parent))
+    DATA_DIR = Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "元气打卡"
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    DB_PATH = DATA_DIR / "app.db"
+    _template_dir = str(BUNDLE_DIR / "templates")
+    _static_dir = str(BUNDLE_DIR / "static")
+else:
+    BUNDLE_DIR = Path(__file__).parent
+    DB_PATH = BUNDLE_DIR / "app.db"
+    _template_dir = "templates"
+    _static_dir = "static"
+    sys.path.insert(0, str(Path(__file__).parent.parent / "vendor"))
 
 from flask import Flask, request, redirect, url_for, render_template, session, flash  # noqa: E402
+import ai_report  # noqa: E402
 
-app = Flask(__name__)
+app = Flask(__name__, template_folder=_template_dir, static_folder=_static_dir)
 app.secret_key = os.environ.get("SECRET_KEY", "dev-secret-key-change-me")
-DB_PATH = Path(__file__).parent / "app.db"
+
+# 版本号（语义化版本 v主.次.修订）
+APP_VERSION = "1.2.0"
+app.jinja_env.globals["APP_VERSION"] = APP_VERSION
 
 DEFAULT_WATER_GOAL = 8
 BREAKFAST_SCORE = 40
@@ -534,7 +553,8 @@ def report():
     if not profile:
         return redirect(url_for("onboarding"))
     data = weekly_report(current_user_id())
-    return render_template("report.html", data=data)
+    ai_text = ai_report.analyze_weekly(data, profile, current_user_id())
+    return render_template("report.html", data=data, ai_text=ai_text)
 
 
 @app.route("/manifest.json")
@@ -564,4 +584,8 @@ def reset():
 init_db()
 
 if __name__ == "__main__":
+    if IS_FROZEN:
+        import threading
+        import webbrowser
+        threading.Timer(1.5, lambda: webbrowser.open("http://127.0.0.1:5001")).start()
     app.run(host="0.0.0.0", port=5001, debug=False)

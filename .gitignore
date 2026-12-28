@@ -6,6 +6,9 @@ __pycache__/
 # 数据库（测试数据不提交）
 app/app.db
 
+# AI 配置（含 API key，不提交）
+app/ai_config.json
+
 # 废的虚拟环境（ensurepip 失败，无 pip）
 venv/
 
@@ -21,3 +24,7 @@ vendor/
 Thumbs.db
 
 *.zip
+
+# 打包产物（exe 内置了 API key，不提交）
+dist/
+*.exe

@@ -15,10 +15,14 @@
 </div>
 
 <div class="card">
-  <h2>本周总结</h2>
-  <p class="habit-detail">
-    {% if data['breakfast_days'] >= 5 %}早餐习惯很好，继续保持！{% else %}记得每天吃早餐哦～{% endif %}
-    {% if data['snack_count'] <= 2 %}夜宵也控制得不错 👏{% else %}夜宵有点多，试试早点睡 🌙{% endif %}
-  </p>
+  <h2>🤖 AI 周报分析</h2>
+  {% if ai_text %}
+    <p class="habit-detail" style="white-space:pre-wrap;">{{ ai_text }}</p>
+  {% else %}
+    <p class="habit-detail">
+      {% if data['breakfast_days'] >= 5 %}早餐习惯很好，继续保持！{% else %}记得每天吃早餐哦～{% endif %}
+      {% if data['snack_count'] <= 2 %}夜宵也控制得不错 👏{% else %}夜宵有点多，试试早点睡 🌙{% endif %}
+    </p>
+  {% endif %}
 </div>
 {% endblock %}
